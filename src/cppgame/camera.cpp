@@ -8,7 +8,7 @@ const float half_pi = 1.5707964f;
 
 using namespace CppGame;
 
-Camera::Camera(){
+Camera::Camera() {
     this->forward = glm::vec3(0.0f, 0.0f, 1.0f);
     this->up = glm::vec3(0.0f, 1.0f, 0.0f);
     this->right = glm::vec3(-1.0f, 0.0f, 0.0f);
@@ -22,7 +22,8 @@ Camera::Camera(){
     this->updated = true;
     Camera::main_camera_ptr = this;
 }
-Camera::Camera(glm::vec3 position, glm::vec3 forward, glm::vec3 up, float near_plane, float far_plane, float fov, bool const_up){
+
+Camera::Camera(glm::vec3 position, glm::vec3 forward, glm::vec3 up, float near_plane, float far_plane, float fov, bool const_up) {
     this->forward = forward;
     this->up = up;
     this->right = glm::cross(forward, up);
@@ -36,11 +37,11 @@ Camera::Camera(glm::vec3 position, glm::vec3 forward, glm::vec3 up, float near_p
     Camera::main_camera_ptr = this;
 }
 
-Camera::~Camera(){
+Camera::~Camera() {
     std::cout << "Camera destroyed" << std::endl;
 }
 
-void Camera::setMatrixUniform(Shader& shader, const char* uniform_name){
+void Camera::setMatrixUniform(Shader& shader, const char* uniform_name) {
     if (updated){
         view = glm::lookAt(position, position + forward, up);
         proj_times_view = proj * view;
@@ -50,7 +51,7 @@ void Camera::setMatrixUniform(Shader& shader, const char* uniform_name){
     shader.setUniformMatrix(uniform_name, proj_times_view);
 }
 
-void Camera::setForward(glm::vec3 new_forward, glm::vec3 new_up){
+void Camera::setForward(glm::vec3 new_forward, glm::vec3 new_up) {
     forward = glm::normalize(new_forward);
     if (const_up){
         updated = true;
@@ -71,7 +72,8 @@ void Camera::setForward(glm::vec3 new_forward, glm::vec3 new_up){
     up = glm::normalize(new_up);
     updated = true;
 }
-void Camera::updateOrientation(float rotx, float roty, float rotz){
+
+void Camera::updateOrientation(float rotx, float roty, float rotz) {
     if (rotx == 0.0f && roty == 0.0f && (rotz == 0 || const_up)){
         // some optimization here
         return;
@@ -95,46 +97,50 @@ void Camera::updateOrientation(float rotx, float roty, float rotz){
         forward = new_forward;
     }
 }
-void Camera::setPosition(glm::vec3 new_pos){
+
+void Camera::setPosition(glm::vec3 new_pos) {
     position = new_pos;
     updated = true;
 }
-void Camera::updatePosition(glm::vec3 offset){
+
+void Camera::updatePosition(glm::vec3 offset) {
     position += offset;
     updated = true;
 }
 
-void Camera::setNearPlane(float value){
+void Camera::setNearPlane(float value) {
     near_plane = value;
     this->proj = glm::perspective(fov, Window::window_ptr->aspect, near_plane, far_plane);
     updated = true;
 }
-void Camera::setFarPlane(float value){
+
+void Camera::setFarPlane(float value) {
     far_plane = value;
     this->proj = glm::perspective(fov, Window::window_ptr->aspect, near_plane, far_plane);
     updated = true;
 }
-void Camera::setFov(float value){
+
+void Camera::setFov(float value) {
     fov = value;
     this->proj = glm::perspective(fov, Window::window_ptr->aspect, near_plane, far_plane);
     updated = true;
 }
 
-glm::vec3 Camera::getForward(){
+glm::vec3 Camera::getForward() {
     return forward;
 }
 
-glm::vec3 Camera::getUp(){
+glm::vec3 Camera::getUp() {
     return up;
 }
 
-glm::vec3 Camera::getRight(){
+glm::vec3 Camera::getRight() {
     if (updated){
         right = glm::normalize(glm::cross(forward, up));
     }
     return right;
 }
 
-glm::vec3 Camera::getPos(){
+glm::vec3 Camera::getPos() {
     return position;
 }

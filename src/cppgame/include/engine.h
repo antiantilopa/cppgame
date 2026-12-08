@@ -4,22 +4,24 @@
 
 #include <string>
 #include <vector>
+#include <functional>
 
 namespace CppGame {
 
-class Engine{
+class Engine {
 public:
-    Window& window;
-    Camera& camera;
-
     explicit Engine(Renderer& renderer);
     void init(int width, int height, std::string title);
-    void add_updateable(Updateable& obj);
-    void remove_updateable(Updateable& obj);
+    void add_script(GenericScript& obj);
+    void add_updater(std::function<void(float)>);
+    void add_render(std::function<void()>);
+    void remove_script(GenericScript& obj);
     void run();
 private:
     Renderer& renderer;
-    std::vector<Updateable*> updateable;
+    std::vector<GenericScript*> scripts;
+    std::vector<std::function<void(float)>> updaters;
+    std::vector<std::function<void()>> renders;
 };
 
 }

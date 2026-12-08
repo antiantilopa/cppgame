@@ -32,37 +32,36 @@ int HEIGHT = 600;
 int x, y;
 float rotx = 0, roty = 0, rotz = 0;
 float sensitivity = 2.0f;
-std::chrono::duration<float> elapsed;
 bool releasemouse = true;
 
 glm::vec3 velocity{};
 
 using namespace std;
 
-void onrightclick(){
+void onrightclick() {
     std::cout << "iprem losum\n";
 }
 
-void onleftclick(){
+void onleftclick() {
     Mouse::hid();
     Mouse::setPosition(0, 0);
 }
 
 
-void onlefthold(unsigned long long t){
+void onlefthold(unsigned long long t) {
     Mouse::getPosition(&x, &y);
     Mouse::setPosition(0, 0);
-    rotx += -sensitivity * y * elapsed.count();
-    roty += -sensitivity * x * elapsed.count();
+    rotx += -sensitivity * y * t;
+    roty += -sensitivity * x * t;
 }
 
-void onleftrelease(){
+void onleftrelease() {
     if (releasemouse){
         Mouse::enable();
     }
 }
 
-void onleftdouble(unsigned long long t){
+void onleftdouble(unsigned long long t) {
     if (releasemouse){
         Mouse::hid();
     }
@@ -72,37 +71,24 @@ void onleftdouble(unsigned long long t){
 
 std::string written_text = std::string();
 
-void ontextinput(unsigned int key){
+void ontextinput(unsigned int key) {
     if (key > 0xFF){
         return;
     }
     written_text.push_back(key);
 }
 
+int main() {
+    CppGame::OpenGLRenderer renderer = CppGame::OpenGLRenderer();
 
-int main(){
-    CppGame::OpenGLRenderer renderer = CppGame::OpenGLRenderer(WIDTH, HEIGHT, "title");
-
-    Mouse::init();
-    Mouse::setMinimalHoldTicks(10);
-    Mouse::setMaximalTicksBetweenDoubleClick(20);
-
-    Key::init();
-
-    TextInput::init();
-
-    Font::init();
-
-    CppGame::Draw3D::init();
-    CppGame::Draw2D::init();
+    Engine* engine = new Engine(renderer);
+    engine->init(WIDTH, HEIGHT, "title");
 
     Camera camera = Camera();
     camera.const_up = false;
     camera.setPosition(glm::vec3(0.0f, -0.5f, -2.0f));
-    
-    Mode::setOrigin(Mode::ORIGIN_CENTER);
+
     Mode::setDirection(Mode::DIRECTION_DOWN_RIGHT);
-    
 
     Texture image("deleteme/image.png");
     Texture texture("deleteme/texture.png");
@@ -117,94 +103,78 @@ int main(){
     );
     text_render_shader.setUniform("window_width", (float) WIDTH);
     text_render_shader.setUniform("window_height", (float) HEIGHT);
+    
     std::string text = "Test";
     Texture& text_tex = font.render(text, text_render_shader);
 
-    Shader post_processing_shader = Shader(
-        CoreGeometry::PATH / "shaders/post_process.vert", 
-        std::filesystem::path(),
-        CoreGeometry::PATH / "shaders/post_process.frag"
-    );
-    renderer.setPostProcessingShader(&post_processing_shader);
-
-    bool first_click = true;
-    int tick = 0;
     float speed = 5.0f;
     float acceleration = 3.0f;
     float friction = 0.98f;
-    double fps;
-    glfwSwapInterval(1);
-    auto last_time = std::chrono::steady_clock::now();
 
     Model scroll = Model("deleteme/scroll/scene.gltf");
     Model plane = Model("deleteme/plane/scene.gltf");
-
-    Mouse::setOnRightClick(onrightclick);
     
+    Mouse::setOnRightClick(onrightclick);
     Mouse::setOnLeftClick(onleftclick);
     Mouse::setOnLeftRelease(onleftrelease);
     Mouse::setOnLeftDoubleClick(onleftdouble);
     Mouse::setOnLeftHold(onlefthold);
 
     TextInput::setOnCharCallback(ontextinput);
-
-    while (!Window::window_ptr->exitPressed()) {
-        Mouse::update();
+    int tick = 0;
+    auto update = [&camera, speed, friction, acceleration, &tick](float elapsed) {
         CoreGeometry::shader3d_ptr->activate();
         CoreGeometry::shader3d_ptr->setUniform("light_color", glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
         CoreGeometry::shader3d_ptr->setUniform("light_pos", camera.getPos());
         
-        auto current_time = std::chrono::steady_clock::now();
-        elapsed = current_time - last_time;
-        last_time = current_time;
-        camera.updatePosition(velocity * speed * elapsed.count());
-        if (Key::isPressed(GLFW_KEY_W)){
-            velocity += camera.getForward() * acceleration * elapsed.count();
+        camera.updatePosition(velocity * speed * elapsed);
+        
+        if (Key::isPressed(GLFW_KEY_W)) {
+            velocity += camera.getForward() * acceleration * elapsed;
         }
-        if (Key::isPressed(GLFW_KEY_S)){
-            velocity -= camera.getForward() * acceleration * elapsed.count();
+        if (Key::isPressed(GLFW_KEY_S)) {
+            velocity -= camera.getForward() * acceleration * elapsed;
         }
-        if (Key::isPressed(GLFW_KEY_D)){
-            velocity += camera.getRight() * acceleration * elapsed.count();
+        if (Key::isPressed(GLFW_KEY_D)) {
+            velocity += camera.getRight() * acceleration * elapsed;
         }
-        if (Key::isPressed(GLFW_KEY_A)){
-            velocity -= camera.getRight() * acceleration * elapsed.count();
+        if (Key::isPressed(GLFW_KEY_A)) {
+            velocity -= camera.getRight() * acceleration * elapsed;
         }
-        if (Key::isPressed(GLFW_KEY_SPACE)){
-            velocity += camera.getUp() * acceleration * elapsed.count();
+        if (Key::isPressed(GLFW_KEY_SPACE)) {
+            velocity += camera.getUp() * acceleration * elapsed;
         }
-        if (Key::isPressed(GLFW_KEY_LEFT_SHIFT)){
-            velocity -= camera.getUp() * acceleration * elapsed.count();
+        if (Key::isPressed(GLFW_KEY_LEFT_SHIFT)) {
+            velocity -= camera.getUp() * acceleration * elapsed;
         }
+
         velocity *= friction;
-        if (Key::isPressed(GLFW_KEY_Q)){
-            rotz = -sensitivity * elapsed.count() * 21.5f;
+        if (Key::isPressed(GLFW_KEY_Q)) {
+            rotz = -sensitivity * elapsed * 21.5f;
         }
-        if (Key::isPressed(GLFW_KEY_E)){
-            rotz = sensitivity * elapsed.count() * 21.5f;
+        if (Key::isPressed(GLFW_KEY_E)) {
+            rotz = sensitivity * elapsed * 21.5f;
         }
-        if (!releasemouse){
+        if (!releasemouse) {
             Mouse::getPosition(&x, &y);
             Mouse::setPosition(0, 0);
-            rotx += -sensitivity * y * elapsed.count();
-            roty += -sensitivity * x * elapsed.count();
+            rotx += -sensitivity * y * elapsed;
+            roty += -sensitivity * x * elapsed;
         }
 
         camera.updateOrientation(rotx, roty, rotz);
         rotx *= friction;
         roty *= friction;
         rotz *= friction;
-        // clear all events 
-        glfwPollEvents();
-        
+    };
+
+    auto render_func = [&text_input_texture, &background, &text_render_shader, &font, &text_tex, &plane, &scroll, &image, &tick, &camera]() {
         font.render(written_text, text_input_texture, 0, 0, text_render_shader, 1);
-        CppGame::Draw2D::texture(0, 0, text_input_texture, tick / 16, tick / 16, camera.getPos().x);
-        // sets background color for clear or swap
-        renderer.predraw();
-        Window::window_ptr->fill(255, 0, 0, 0); // fills the screen...
+
+        Window::window_ptr->fill(255, 0, 0, 0);
         
+        CppGame::Draw2D::texture(0, 0, text_input_texture, 255, 255, camera.getPos().x);
         CppGame::Draw2D::texture(0, 0, background, tick / 16, tick / 16, camera.getPos().x);
-        
 
         tick++;
         text_tex.bind(); // VERY BAD THING!!! DO NOT BIND RANDOM TEXTURES IN RANDOM PLACES!!!
@@ -213,31 +183,19 @@ int main(){
         CppGame::Draw3D::cube(4, 0, 0, 1, 1, 1, 10, 10, 200);
         CppGame::Draw3D::cube(4, -2, 0, 100, 1, 100, 200, 200, 200);
         background.bind();
-        for (int i = 0; i < 8; i++){
-            for (int j = 0; j < 8; j++){
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
                 CppGame::Draw3D::cube(i * 2 + 5, 0, j * 2, 1, 1, 1, 200 * ((i + j) % 2), 200 * ((i + j) % 2), 200 * ((i + j) % 2));
             }
         }
         CppGame::Draw3D::billboard(glm::vec3(0.0f, 5.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f), glm::vec2(1.0f, 2.0f), image);
         plane.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(0.0f, 2.0f, 0.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.2f, 0.2f, 0.2f));
         scroll.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(0.0f, 2.0f, 4.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(-0.01f, -0.01f, -0.01f));
-        if (glGetError() == GL_INVALID_OPERATION){
-            std::cout << "this is written once btw flag 1\n";
-            throw std::runtime_error("FUCK!!!!");
-        }
+    };
 
-        // swaps two image buffers.
-        renderer.postdraw();
-        if (glGetError() == GL_INVALID_OPERATION){
-            std::cout << "FVCK\n";
-        }
-        fps = (double) 1 / elapsed.count();
-        std::cout << fps << "\n";
-    }
+    engine->add_updater(update);
+    engine->add_render(render_func);
 
-    // we need to terminate glfw
-    glfwTerminate();
-
-    // Actually, it is not nessecary to clean-up, but it is recomneded.
+    engine->run();
     return 0;
 }
