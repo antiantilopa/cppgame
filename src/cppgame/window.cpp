@@ -65,6 +65,18 @@ void Window::flip(){
     glfwSwapBuffers(window);
 }
 
+void Window::setTitle(std::string& text){
+    glfwSetWindowTitle(window, text.c_str());
+}
+
+void Window::setTitle(const std::string text){
+    glfwSetWindowTitle(window, text.c_str());
+}
+
+void Window::setTitle(char* text){
+    glfwSetWindowTitle(window, text);
+}
+
 void Window::fill(unsigned int r, unsigned int g, unsigned int b, unsigned int a){
     glClearColor((float) r / 255.0f, (float) g / 255.0f, (float) b / 255.0f, (float) a / 255.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

@@ -18,6 +18,9 @@ public:
 
     bool exitPressed();
     void flip(); // swaps buffers
+    void setTitle(std::string& text); // sets title of the window
+    void setTitle(const std::string text); // sets title of the window
+    void setTitle(char* text); // sets title of the window. text should be null-terminated
     void fill(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 };
 

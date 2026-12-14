@@ -215,7 +215,8 @@ void Shader::setUniform(const char* name, T value){
     int location = glGetUniformLocation(ID, name);
     
     if (location == -1){
-        std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
+        // TODO error message needed, but cout called 140 times a second is bad
+        // std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
         return;
     }
     if constexpr (std::is_same_v<T, float>){

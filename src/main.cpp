@@ -27,8 +27,8 @@
 
 using namespace CppGame;
 
-int WIDTH = 800;
-int HEIGHT = 600;
+int WIDTH = 1000;
+int HEIGHT = 800;
 int x, y;
 float rotx = 0, roty = 0, rotz = 0;
 float sensitivity = 2.0f;
@@ -133,6 +133,7 @@ int main(){
     float acceleration = 3.0f;
     float friction = 0.98f;
     double fps;
+    double avr_fps;
     glfwSwapInterval(1);
     auto last_time = std::chrono::steady_clock::now();
 
@@ -232,7 +233,12 @@ int main(){
             std::cout << "FVCK\n";
         }
         fps = (double) 1 / elapsed.count();
-        std::cout << fps << "\n";
+        // std::cout << fps << "\n";
+        avr_fps += fps;
+        if (tick % 128 == 0){
+            Window::window_ptr->setTitle("fps: " + std::to_string(avr_fps / 128.0));
+            avr_fps = 0.0;
+        }
     }
 
     // we need to terminate glfw
