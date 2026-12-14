@@ -73,6 +73,11 @@ Font::Font(const char* font_path_char){
 }
 
 void Font::render(std::string text, Texture& output, int x, int y, Shader& shader, int size){
+    GLint prev_fbo = 0;
+    GLint prev_viewport[4];
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_fbo);
+    glGetIntegerv(GL_VIEWPORT, prev_viewport);
+
     fbo->bindTexture(output);
     fbo->setup();
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE){
@@ -86,10 +91,8 @@ void Font::render(std::string text, Texture& output, int x, int y, Shader& shade
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE){
         std::cout << "FBO is not complete: " << glCheckFramebufferStatus(fbo->ID);
     }
-    fbo->unbind();
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE){
-        std::cout << "FBO is not complete: " << glCheckFramebufferStatus(fbo->ID);
-    }
+    glBindFramebuffer(GL_FRAMEBUFFER, prev_fbo);
+    glViewport(prev_viewport[0], prev_viewport[1], prev_viewport[2], prev_viewport[3]);
 }
 
 void Font::__raw_draw(std::string text, int x, int y, Shader& shader, int size){

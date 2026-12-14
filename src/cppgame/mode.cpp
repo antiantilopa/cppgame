@@ -7,13 +7,13 @@ char Mode::x_sign = 1;
 char Mode::y_sign = 1;
 
 
-void Mode::setOrigin(char origin){
+void Mode::setOrigin(char origin) {
     mode = (mode & 0xF0) | (origin & 0x0F);
     ox = (origin & 0x03);
     oy = (origin & 0x0C) >> 2;
 }
 
-void Mode::setDirection(char direction){
+void Mode::setDirection(char direction) {
     mode = (mode & 0x0F) | (direction & 0xF0);
     if ((direction & 0x10) == 0){
         x_sign = 1;

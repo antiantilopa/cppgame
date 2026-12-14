@@ -7,7 +7,7 @@
 
 namespace CppGame {
 
-class CoreGeometry{
+class CoreGeometry {
 public:
     static Shader* shader2d_ptr;
     static Shader* shader3d_ptr;

@@ -6,19 +6,19 @@
 Window* Window::window_ptr = nullptr;
 
 Window::Window(int width, int height, const char* title, bool fullscreen){
-    if (Window::window_ptr != nullptr){
+    if (Window::window_ptr != nullptr) {
         throw std::runtime_error("tried to create second window");
     }
     // create window with GLFW
     glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
-    if (fullscreen){
+    if (fullscreen) {
         window = glfwCreateWindow(width, height, title, glfwGetPrimaryMonitor(), NULL);
     }
     else{
         window = glfwCreateWindow(width, height, title, NULL, NULL);
     }
     
-    if (window == NULL){
+    if (window == NULL) {
         std::cout << "Error occured during window creation.\n";
         throw std::runtime_error("something gone wrong ahh error");
     }
@@ -29,7 +29,7 @@ Window::Window(int width, int height, const char* title, bool fullscreen){
     // initialie GLAD for OpenGL
     // (!) always AFTER window is created and in context (!)
     int initialized_correctly = gladLoadGL();
-    if (initialized_correctly == GL_FALSE){
+    if (initialized_correctly == GL_FALSE) {
         std::cout << "(!!!) ERROR: gladLoadGL() failed!\n";
         throw std::runtime_error("something gone wrong ahh error");
     }

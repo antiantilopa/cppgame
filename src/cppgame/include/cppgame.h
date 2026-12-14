@@ -20,4 +20,5 @@
 #include "mouse.h"
 #include "key.h"
 #include "text_input.h"
-#include "updateable.h"
+#include "generic_script.h"
+#include "engine.h"
