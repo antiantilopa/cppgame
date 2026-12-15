@@ -79,6 +79,7 @@ void Font::render(std::string text, Texture& output, int x, int y, Shader& shade
     glGetIntegerv(GL_VIEWPORT, prev_viewport);
 
     fbo->bindTexture(output);
+    fbo->clear();
     fbo->setup();
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE){
         std::cout << "FBO is not complete: " << glCheckFramebufferStatus(fbo->ID);

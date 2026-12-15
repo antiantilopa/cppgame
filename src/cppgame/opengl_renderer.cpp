@@ -25,15 +25,15 @@ void OpenGLRenderer::init(int width, int height, std::string title) {
 }
 
 void OpenGLRenderer::init_screen() {
+    CoreGeometry::surface_blit_shader = new Shader(
+        CoreGeometry::PATH / "shaders/surface_blit.vert", 
+        std::filesystem::path(),
+        CoreGeometry::PATH / "shaders/surface_blit.frag"
+    );
     screen = new Texture(Window::window_ptr->width, Window::window_ptr->height);
     FBO* fbo_ptr = new FBO();
-    RBO* rbo_ptr = new RBO();
-    fbo_ptr->bindTexture(*screen);
-    rbo_ptr->setStorage(Window::window_ptr->width, Window::window_ptr->height);
-    fbo_ptr->bindRBO(*rbo_ptr);
-
-    CoreGeometry::fbo_ptr = fbo_ptr;
-    CoreGeometry::rbo_ptr = rbo_ptr;
+    CoreGeometry::screen = new Surface(screen, fbo_ptr);
+    CoreGeometry::screen->setShader(CoreGeometry::surface_blit_shader);
 }
 
 void OpenGLRenderer::preupdate() {
@@ -45,8 +45,7 @@ void OpenGLRenderer::postupdate() {
 }
 
 void OpenGLRenderer::predraw() {
-    window->fill(0, 0, 0, 0);
-    CoreGeometry::fbo_ptr->setup();
+    CoreGeometry::screen->setup();
 }
 
 void OpenGLRenderer::postdraw() {
@@ -54,7 +53,7 @@ void OpenGLRenderer::postdraw() {
         std::cout << "open gl error\n";
         throw std::runtime_error("FUCK!!!!");
     }
-    CoreGeometry::fbo_ptr->unbind();
+    FBO::unbind();
     Draw2D::texture(0, 0, *screen, nullptr, 1, this->post_process);
 
     window->flip();

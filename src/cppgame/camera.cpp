@@ -15,7 +15,7 @@ Camera::Camera() {
     this->position = glm::vec3(0.0f, 0.0f, 0.0f);
     this->near_plane = 0.01f;
     this->far_plane = 1000.0f;
-    this->fov = half_pi / 2; // 45 degrees
+    this->fov = half_pi; // 45 degrees
     this->min_pitch = glm::radians(5.0f);
     this->const_up = true;
     this->proj = glm::perspective(fov, Window::window_ptr->aspect, near_plane, far_plane);

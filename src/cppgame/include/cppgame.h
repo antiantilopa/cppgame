@@ -12,6 +12,7 @@
 #include "vertex.h"
 #include "mesh.h"
 #include "font.h"
+#include "surface.h"
 #include "core_geometry.h"
 #include "draw2d.h"
 #include "draw3d.h"

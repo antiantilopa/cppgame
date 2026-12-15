@@ -13,6 +13,7 @@ public:
     static Shader* shader3d_ptr;
     static Shader* light_shader3d_ptr;
     static Shader* billboard_shader3d_ptr;
+    static Shader* surface_blit_shader;
     static VAO* vao2d_ptr;
     static VAO* vao3d_ptr;
     static VBO* vbo2d_ptr;
@@ -21,8 +22,7 @@ public:
     static EBO* ebo_line2d_ptr;
     static EBO* ebo_cube_ptr;
     static EBO* ebo_line3d_ptr;
-    static FBO* fbo_ptr;
-    static RBO* rbo_ptr;
+    static Surface* screen;
 
     static std::filesystem::path PATH;
     static void init();

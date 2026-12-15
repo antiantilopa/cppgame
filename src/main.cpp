@@ -51,8 +51,8 @@ void onleftclick() {
 void onlefthold(unsigned long long t) {
     Mouse::getPosition(&x, &y);
     Mouse::setPosition(0, 0);
-    rotx += -sensitivity * y * t;
-    roty += -sensitivity * x * t;
+    rotx += -sensitivity * y / 144.0f;
+    roty += -sensitivity * x / 144.0f;
 }
 
 void onleftrelease() {
@@ -66,7 +66,6 @@ void onleftdouble(unsigned long long t) {
         Mouse::hid();
     }
     releasemouse = !releasemouse;
-    std::cout << t  << " ";
 }
 
 std::string written_text = std::string();
@@ -77,8 +76,21 @@ void ontextinput(unsigned int key) {
     }
     written_text.push_back(key);
 }
+void onenter() {
+    written_text.push_back('\r');
+    written_text.push_back('\n');
+}
+void onbackspace() {
+    if (written_text.size() != 0)
+        written_text.pop_back();
+}
+void onclick(int a) {
+    if (a == GLFW_KEY_ENTER) onenter();
+    else if (a == GLFW_KEY_BACKSPACE) onbackspace();
+}
 
 int main() {
+
     CppGame::OpenGLRenderer renderer = CppGame::OpenGLRenderer();
 
     Engine* engine = new Engine(renderer);
@@ -94,6 +106,7 @@ int main() {
     Texture texture("deleteme/texture.png");
     Texture background("deleteme/background.png");
     Texture text_input_texture = Texture(WIDTH, HEIGHT);
+    Texture white_pixel = Texture(1, 1);
     Font font("deleteme/font.bin");
 
     Shader text_render_shader = Shader(
@@ -121,7 +134,12 @@ int main() {
     Mouse::setOnLeftHold(onlefthold);
 
     TextInput::setOnCharCallback(ontextinput);
+    Key::setOnClick(onclick);
     int tick = 0;
+    Texture main3dsurftex = Texture(WIDTH, HEIGHT);
+    RBO main3drbo = RBO();
+    Surface main3dsurf = Surface(&main3dsurftex, nullptr, &main3drbo);
+    main3dsurf.setShader(CoreGeometry::surface_blit_shader);
     auto update = [&camera, speed, friction, acceleration, &tick](float elapsed) {
         CoreGeometry::shader3d_ptr->activate();
         CoreGeometry::shader3d_ptr->setUniform("light_color", glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
@@ -168,16 +186,21 @@ int main() {
         rotz *= friction;
     };
 
-    auto render_func = [&text_input_texture, &background, &text_render_shader, &font, &text_tex, &plane, &scroll, &image, &tick, &camera]() {
-        font.render(written_text, text_input_texture, 0, 0, text_render_shader, 1);
-
-        Window::window_ptr->fill(255, 0, 0, 0);
+    auto render_func = [&main3dsurftex, &text_input_texture, &background, &text_render_shader, &font, &text_tex, &plane, &scroll, &image, &tick, &main3dsurf, &camera]() {
         
-        CppGame::Draw2D::texture(0, 0, text_input_texture, 255, 255, camera.getPos().x);
-        CppGame::Draw2D::texture(0, 0, background, tick / 16, tick / 16, camera.getPos().x);
+        font.render((tick % 200 < 100) ? written_text + '|' : written_text, text_input_texture, 0, 0, text_render_shader, 1);
 
+        Window::window_ptr->fill(100, 0, 0, 100);
+        
+        CppGame::Draw2D::texture(0, 0, background, tick / 16, tick / 16, camera.getPos().x);
+        CppGame::Draw2D::texture(0, 0, text_input_texture, 255, 255, camera.getPos().x);
+        
         tick++;
-        text_tex.bind(); // VERY BAD THING!!! DO NOT BIND RANDOM TEXTURES IN RANDOM PLACES!!!
+        main3dsurf.setup();
+        main3dsurf.clearRBO();
+        main3dsurf.fill(0, 0, 0, 0);
+        
+        text_tex.bind(); // VERY BAD THING!!! DO NOT BIND/UNBIND RANDOM TEXTURES IN RANDOM PLACES!!!
         CppGame::Draw3D::piramid(4, 4, 0, 1, 1, 1, 200, 10, 20);
         CppGame::Draw3D::cube(4, 2, 0, 1, 1, 1, 200, 10, 100);
         CppGame::Draw3D::cube(4, 0, 0, 1, 1, 1, 10, 10, 200);
@@ -191,11 +214,17 @@ int main() {
         CppGame::Draw3D::billboard(glm::vec3(0.0f, 5.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f), glm::vec2(1.0f, 2.0f), image);
         plane.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(0.0f, 2.0f, 0.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.2f, 0.2f, 0.2f));
         scroll.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(0.0f, 2.0f, 4.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(-0.01f, -0.01f, -0.01f));
+        main3dsurf.enableBlend();
+        main3dsurf.disableDepth();
+        main3dsurf.blit(*CoreGeometry::screen);
+        // CppGame::Draw2D::texture(0, 0, main3dsurftex, 255, 255, 255);
     };
 
     engine->add_updater(update);
     engine->add_render(render_func);
 
+    for (char i = 32; i > 0; i++)
+        written_text.push_back(i);
     engine->run();
     return 0;
 }

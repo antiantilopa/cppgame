@@ -9,6 +9,7 @@ Shader* CoreGeometry::shader2d_ptr = nullptr;
 Shader* CoreGeometry::shader3d_ptr = nullptr;
 Shader* CoreGeometry::light_shader3d_ptr = nullptr;
 Shader* CoreGeometry::billboard_shader3d_ptr = nullptr;
+Shader* CoreGeometry::surface_blit_shader = nullptr;
 VAO* CoreGeometry::vao2d_ptr = nullptr;
 VAO* CoreGeometry::vao3d_ptr = nullptr;
 VBO* CoreGeometry::vbo2d_ptr = nullptr;
@@ -17,8 +18,7 @@ EBO* CoreGeometry::ebo_square_ptr = nullptr;
 EBO* CoreGeometry::ebo_line2d_ptr = nullptr;
 EBO* CoreGeometry::ebo_cube_ptr = nullptr;
 EBO* CoreGeometry::ebo_line3d_ptr = nullptr;
-FBO* CoreGeometry::fbo_ptr = nullptr;
-RBO* CoreGeometry::rbo_ptr = nullptr;
+Surface* CoreGeometry::screen = nullptr;
 std::filesystem::path CoreGeometry::PATH = "";
 
 void CoreGeometry::init(){

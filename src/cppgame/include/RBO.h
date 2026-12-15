@@ -5,6 +5,9 @@
 class RBO{
 public:
 	unsigned int ID;
+	int width;
+	int height;
+	int format;
 
 	RBO();
 
