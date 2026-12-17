@@ -15,9 +15,12 @@ public:
     VAO* vao;
     VBO* vbo;
     EBO* ebo;
-    std::vector <Texture> textures;
     std::vector <Vertex3d> vertices;
     std::vector <unsigned int> indices;
+    std::vector <Texture> textures;
+    float metallic;
+    float roughness;
+    float ambient_occlusion;
 
     static std::vector<Vertex3d> EMPTY_VERTICES_VECTOR;
     static std::vector<unsigned int> EMPTY_INDICES_VECTOR;

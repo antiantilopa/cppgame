@@ -134,8 +134,9 @@ void Shader::setUniform(const char* name, T* value_ptr, int dim){
     activate();
     int location = glGetUniformLocation(ID, name);
     
-    if (location == -1) {
-        std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program\n";
+    if (location == -1) { 
+        // TODO error message needed, but cout called 140 times a second is bad
+        // std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program\n";
         std::cout << this->_vertex_file_path << "\n";
         std::cout << this->_geometry_file_path << "\n";
         std::cout << this->_fragment_file_path << std::endl;
@@ -253,7 +254,8 @@ void Shader::setUniformMatrix(const char* name, glm::mat4 value){
     int location = glGetUniformLocation(ID, name);
     
     if (location == -1){
-        std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
+        // TODO error message needed, but cout called 140 times a second is bad
+        // std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
         return;
     }
     glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
@@ -264,7 +266,8 @@ void Shader::setUniformMatrix(const char* name, glm::mat3 value){
     int location = glGetUniformLocation(ID, name);
     
     if (location == -1){
-        std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
+        // TODO error message needed, but cout called 140 times a second is bad
+        // std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
         return;
     }
     glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(value));
@@ -275,7 +278,8 @@ void Shader::setUniformMatrix(const char* name, glm::mat2 value){
     int location = glGetUniformLocation(ID, name);
     
     if (location == -1){
-        std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
+        // TODO error message needed, but cout called 140 times a second is bad
+        // std::cout << "(!) WARNING: uniform '" << name << "' not found in shader program" << std::endl;
         return;
     }
     glUniformMatrix2fv(location, 1, GL_FALSE, glm::value_ptr(value));

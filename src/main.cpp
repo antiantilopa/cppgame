@@ -126,6 +126,8 @@ int main() {
 
     Model scroll = Model("deleteme/scroll/scene.gltf");
     Model plane = Model("deleteme/plane/scene.gltf");
+    Model checker_queen = Model("deleteme/checker_queen/scene.gltf");
+    Model checker = Model("deleteme/checker/scene.gltf");
     
     Mouse::setOnRightClick(onrightclick);
     Mouse::setOnLeftClick(onleftclick);
@@ -186,7 +188,7 @@ int main() {
         rotz *= friction;
     };
 
-    auto render_func = [&main3dsurftex, &text_input_texture, &background, &text_render_shader, &font, &text_tex, &plane, &scroll, &image, &tick, &main3dsurf, &camera]() {
+    auto render_func = [&checker_queen, &checker, &main3dsurftex, &text_input_texture, &background, &text_render_shader, &font, &text_tex, &plane, &scroll, &image, &tick, &main3dsurf, &camera]() {
         
         font.render((tick % 200 < 100) ? written_text + '|' : written_text, text_input_texture, 0, 0, text_render_shader, 1);
 
@@ -200,7 +202,7 @@ int main() {
         main3dsurf.clearRBO();
         main3dsurf.fill(0, 0, 0, 0);
         
-        text_tex.bind(); // VERY BAD THING!!! DO NOT BIND/UNBIND RANDOM TEXTURES IN RANDOM PLACES!!!
+        text_tex.unbind(); // VERY BAD THING!!! DO NOT BIND/UNBIND RANDOM TEXTURES IN RANDOM PLACES!!!
         CppGame::Draw3D::piramid(4, 4, 0, 1, 1, 1, 200, 10, 20);
         CppGame::Draw3D::cube(4, 2, 0, 1, 1, 1, 200, 10, 100);
         CppGame::Draw3D::cube(4, 0, 0, 1, 1, 1, 10, 10, 200);
@@ -214,6 +216,9 @@ int main() {
         CppGame::Draw3D::billboard(glm::vec3(0.0f, 5.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f), glm::vec2(1.0f, 2.0f), image);
         plane.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(0.0f, 2.0f, 0.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.2f, 0.2f, 0.2f));
         scroll.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(0.0f, 2.0f, 4.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(-0.01f, -0.01f, -0.01f));
+        checker.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(5.5f, 0.5f, 5.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.1f, 0.1f, 0.1f));
+        checker.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(6.5f, 0.5f, 6.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.1f, 0.1f, 0.1f));
+        checker_queen.draw(*CoreGeometry::shader3d_ptr, camera, glm::vec3(7.5f, 0.5f, 5.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(0.1f, 0.1f, 0.1f));
         main3dsurf.enableBlend();
         main3dsurf.disableDepth();
         main3dsurf.blit(*CoreGeometry::screen);

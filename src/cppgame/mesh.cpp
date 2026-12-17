@@ -9,6 +9,9 @@ Mesh::Mesh(std::vector<Vertex3d>& vertices, unsigned char mode, std::vector<unsi
 	this->vertices = vertices;
 	this->indices = indices;
 	this->textures = textures;
+	this->metallic = 1.0f;
+	this->roughness = 1.0f;
+	this->ambient_occlusion = 0.1f;
 
 	VAO* new_vao = new VAO();
     this->vao = new_vao;
@@ -46,7 +49,7 @@ void Mesh::draw(
 
 	// Keep track of how many of each type of textures we have
 	unsigned int numDiffuse = 0;
-	unsigned int numSpecular = 0;
+	unsigned int numMetalicRoughness = 0;
 
 	for (unsigned int i = 0; i < textures.size(); i++)
 	{
@@ -56,9 +59,9 @@ void Mesh::draw(
 		{
 			num = std::to_string(numDiffuse++);
 		}
-		else if (type == "specular")
+		else if (type == "metallic_roughness")
 		{
-			num = std::to_string(numSpecular++);
+			num = std::to_string(numMetalicRoughness++);
 		}
 		textures[i].texUnit(shader, (type + num).c_str(), i);
 		if (glGetError() == GL_INVALID_OPERATION){
@@ -78,10 +81,9 @@ void Mesh::draw(
 	// Take care of the camera Matrix
 	glm::vec3 cam_pos = camera->getPos();
 	
-	glUniform1f(glGetUniformLocation(shader.ID, "metallic"), 1.0);
-	glUniform3f(glGetUniformLocation(shader.ID, "albedo"), 1.0, 1.0, 1.0);
-	glUniform1f(glGetUniformLocation(shader.ID, "roughness"), 0.2);
-	glUniform1f(glGetUniformLocation(shader.ID, "ao"), 0.2);
+	glUniform1f(glGetUniformLocation(shader.ID, "metallic_factor"), this->metallic);
+	glUniform1f(glGetUniformLocation(shader.ID, "roughness_factor"), this->roughness);
+	glUniform1f(glGetUniformLocation(shader.ID, "ao_factor"), this->ambient_occlusion);
 	glUniform3f(glGetUniformLocation(shader.ID, "cam_pos"), cam_pos.x, cam_pos.y, cam_pos.z);
 
 	glm::mat4 trans_mat = glm::translate(trans);

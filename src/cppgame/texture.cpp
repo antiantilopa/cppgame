@@ -118,6 +118,7 @@ void Texture::texUnit(Shader& shader, const char* uniform, int unit) {
 
     int texUni = glGetUniformLocation(shader.ID, uniform);
     if (texUni == -1) {
+        // TODO error message needed, but cout called 140 times a second is bad
         std::cout << "(!) WARNING: uniform '" << uniform << "' not found in shader program\n";
         return;
     }

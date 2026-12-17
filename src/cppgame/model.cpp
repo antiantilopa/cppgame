@@ -206,22 +206,11 @@ std::vector<Texture> Model::getTextures(){
             }
         }
         if (skip) continue;
-        if (tex_path_str.find("baseColor") != std::string::npos){
-            // this have to become a variable, and cannot be passed in as an argument right away
-            std::filesystem::path tex_path = file_folder / std::filesystem::path(tex_path_str);
-            Texture tex = Texture(tex_path, "diffuse", loaded_textures.size(), Texture::LINEAR);
-            textures.push_back(tex); 
-            loaded_textures.push_back(tex);
-            loaded_tex_names.push_back(tex_path_str);
-        }
-        else if (tex_path_str.find("metallicRoughness") != std::string::npos){
-            // this have to become a variable, and cannot be passed in as an argument right away
-            std::filesystem::path tex_path = file_folder / std::filesystem::path(tex_path_str);
-            Texture tex = Texture(tex_path, "specular", loaded_textures.size(), Texture::LINEAR);
-            textures.push_back(tex); 
-            loaded_textures.push_back(tex);
-            loaded_tex_names.push_back(tex_path_str);
-        }
+        std::filesystem::path tex_path = file_folder / std::filesystem::path(tex_path_str);
+        Texture tex = Texture(tex_path, "diffuse", loaded_textures.size(), Texture::LINEAR);
+        textures.push_back(tex); 
+        loaded_textures.push_back(tex);
+        loaded_tex_names.push_back(tex_path_str);
     }
     return textures;
 }
@@ -231,6 +220,7 @@ void Model::loadMesh(unsigned int mesh_ind){
     unsigned int normal_accessor_ind = JSON["meshes"][mesh_ind]["primitives"][0]["attributes"]["NORMAL"];
     unsigned int tex_coord_accessor_ind = JSON["meshes"][mesh_ind]["primitives"][0]["attributes"]["TEXCOORD_0"];
     unsigned int indices_accessor_ind = JSON["meshes"][mesh_ind]["primitives"][0]["indices"];
+    float roughness, metallic;
 
     std::vector<glm::vec3> positions = groupFloatsVec3(getFloats(JSON["accessors"][position_accessor_ind]));
     std::vector<glm::vec3> normals = groupFloatsVec3(getFloats(JSON["accessors"][normal_accessor_ind]));
@@ -245,8 +235,26 @@ void Model::loadMesh(unsigned int mesh_ind){
 
     std::vector<Vertex3d> vertices = assembleVertices(positions, normals, tex_coords);
     std::vector<Texture> textures = getTextures();
-
-    meshes.push_back(Mesh(vertices, Vertex3d::POS_NORMAL_COLOR_TEXTURE, indices, textures));
+    if (JSON["materials"][0].contains("pbrMetallicRoughness")){
+        if (JSON["materials"][0]["pbrMetallicRoughness"].contains("baseColorTexture")){
+            unsigned int index = JSON["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"];
+            textures[index].type = "diffuse";
+        }
+        if (JSON["materials"][0]["pbrMetallicRoughness"].contains("metallicRoughnessTexture")){
+            unsigned int index = JSON["materials"][0]["pbrMetallicRoughness"]["metallicRoughnessTexture"]["index"];
+            textures[index].type = "metallic_roughness";
+        }
+        if (JSON["materials"][0]["pbrMetallicRoughness"].contains("roughnessFactor")){
+            roughness = JSON["materials"][0]["pbrMetallicRoughness"]["roughnessFactor"];
+        }
+        if (JSON["materials"][0]["pbrMetallicRoughness"].contains("metallicFactor")){
+            metallic = JSON["materials"][0]["pbrMetallicRoughness"]["metallicFactor"];
+        }
+    }
+    Mesh mesh = Mesh(vertices, Vertex3d::POS_NORMAL_COLOR_TEXTURE, indices, textures);
+    mesh.roughness = roughness;
+    mesh.metallic = metallic;
+    meshes.push_back(mesh);
 }
 
 void Model::traverseNode(unsigned int next_node_ind, glm::mat4 prev_matrix){

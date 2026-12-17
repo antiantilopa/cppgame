@@ -28,15 +28,17 @@ float kernel[9] = float[](
 
 void main()
 {
-    vec3 color = vec3(0.0f);
-    for (int i = 0; i < 9; i++){
-        color += texture(texture1, out_tex_coord + offsets[i]).rgb * kernel[i];
-    }
-    FragColor = vec4(color, 1.0f) * out_color;
+    // vec3 color = vec3(0.0f);
+    // for (int i = 0; i < 9; i++){
+    //     color += texture(texture1, out_tex_coord + offsets[i]).rgb * kernel[i];
+    // }
+    // FragColor = out_color;
+    // FragColor *= vec4(color, 1.0f);
+    FragColor = texture(texture1, out_tex_coord);
+
     // if (length(FragColor) < 1.1f){
     //     discard;
     // }
     // return;
     // FragColor = FragColor * FragColor;
-    // FragColor = vec4(FragColor.r, FragColor.g, FragColor.b, 1.0);
 }
