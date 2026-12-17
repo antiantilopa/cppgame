@@ -11,12 +11,12 @@
 #include <stdexcept>
 
 #include "cppgame/include/cppgame.h"
-#include "cppgame/include/VAO.h"
-#include "cppgame/include/VBO.h"
-#include "cppgame/include/EBO.h"
-#include "cppgame/include/window.h"
-#include "cppgame/include/shader.h"
-#include "cppgame/include/camera.h"
+#include "cppgame/include/opengl/VAO.h"
+#include "cppgame/include/opengl/VBO.h"
+#include "cppgame/include/opengl/EBO.h"
+#include "cppgame/include/opengl/window.h"
+#include "cppgame/include/opengl/shader.h"
+#include "cppgame/include/opengl/camera.h"
 
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
@@ -232,4 +232,4 @@ int main() {
         written_text.push_back(i);
     engine->run();
     return 0;
-}
+}
